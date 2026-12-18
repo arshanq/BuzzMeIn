@@ -11,12 +11,12 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /** In-memory view of the calls Telecom has handed to {@link CallService}. Main thread only. */
-final class CallManager {
-    interface Listener {
+public final class CallManager {
+    public interface Listener {
         void onCallsChanged();
     }
 
-    static CallService service;
+    public static CallService service;
 
     private static final List<Call> calls = new ArrayList<>();
     private static final Set<Call> autoHandled = new HashSet<>();
@@ -25,40 +25,40 @@ final class CallManager {
     private CallManager() {
     }
 
-    static void add(Call call) {
+    public static void add(Call call) {
         calls.add(call);
         changed();
     }
 
-    static void remove(Call call) {
+    public static void remove(Call call) {
         calls.remove(call);
         autoHandled.remove(call);
         changed();
     }
 
-    static int count() {
+    public static int count() {
         return calls.size();
     }
 
-    static void markAuto(Call call, boolean auto) {
+    public static void markAuto(Call call, boolean auto) {
         if (auto) autoHandled.add(call);
         else autoHandled.remove(call);
         changed();
     }
 
-    static boolean isAuto(Call call) {
+    public static boolean isAuto(Call call) {
         return autoHandled.contains(call);
     }
 
     /** Calls the user should see, i.e. everything not being handled silently. */
-    static List<Call> visibleCalls() {
+    public static List<Call> visibleCalls() {
         List<Call> out = new ArrayList<>();
         for (Call c : calls) if (!autoHandled.contains(c)) out.add(c);
         return out;
     }
 
     /** The call the in-call UI should focus on: ringing first, then live, then anything. */
-    static Call primary() {
+    public static Call primary() {
         List<Call> visible = visibleCalls();
         for (Call c : visible) if (state(c) == Call.STATE_RINGING) return c;
         for (Call c : visible) {
@@ -69,16 +69,16 @@ final class CallManager {
     }
 
     @SuppressWarnings("deprecation")
-    static int state(Call call) {
+    public static int state(Call call) {
         return Build.VERSION.SDK_INT >= 31 ? call.getDetails().getState() : call.getState();
     }
 
-    static String number(Call call) {
+    public static String number(Call call) {
         Uri handle = call.getDetails().getHandle();
         return handle == null ? "" : handle.getSchemeSpecificPart();
     }
 
-    static String displayName(Call call) {
+    public static String displayName(Call call) {
         Call.Details d = call.getDetails();
         String name = null;
         if (Build.VERSION.SDK_INT >= 30) name = d.getContactDisplayName();
@@ -87,15 +87,15 @@ final class CallManager {
         return name == null || name.isEmpty() ? "Unknown caller" : name;
     }
 
-    static void addListener(Listener l) {
+    public static void addListener(Listener l) {
         listeners.add(l);
     }
 
-    static void removeListener(Listener l) {
+    public static void removeListener(Listener l) {
         listeners.remove(l);
     }
 
-    static void changed() {
+    public static void changed() {
         for (Listener l : listeners) l.onCallsChanged();
         if (service != null) Notifications.refresh(service);
     }

@@ -1,13 +1,19 @@
 <resources>
-    <color name="accent">#FF2E7D32</color>
-    <color name="icon_bg">#FF2E7D32</color>
-    <style name="AppTheme" parent="@android:style/Theme.Material.Light.DarkActionBar">
+    <!-- Modern UI: near-black surfaces, one amber accent (doorbell light). -->
+    <color name="accent">#FFF2A93B</color>
+    <color name="icon_bg">#FF14181F</color>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:colorPrimary">@color/accent</item>
-        <item name="android:colorPrimaryDark">#FF1B5E20</item>
+        <item name="android:colorPrimaryDark">#FF0E1116</item>
         <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">#FF0E1116</item>
+        <item name="android:statusBarColor">#FF0E1116</item>
+        <item name="android:navigationBarColor">#FF14181F</item>
     </style>
     <style name="InCallTheme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:colorAccent">@color/accent</item>
-        <item name="android:windowBackground">#FF101820</item>
+        <item name="android:windowBackground">#FF0E1116</item>
+        <item name="android:statusBarColor">#FF0E1116</item>
+        <item name="android:navigationBarColor">#FF0E1116</item>
     </style>
 </resources>

@@ -4,7 +4,7 @@
     <!-- door -->
     <path android:fillColor="#FFFFFFFF"
         android:pathData="M38,30h26v48h-26z" />
-    <path android:fillColor="#FF2E7D32"
+    <path android:fillColor="#FFF2A93B"
         android:pathData="M57,54m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
     <!-- buzz waves -->
     <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3" android:fillColor="#00000000"

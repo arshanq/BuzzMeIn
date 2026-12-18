@@ -7,42 +7,42 @@ import java.util.Calendar;
 import java.util.Locale;
 
 /** One caller to intercept: when {@link #number} rings, answer and send {@link #digits}. */
-final class Rule {
-    long id = System.currentTimeMillis();
-    String label = "Building buzzer";
-    String number = "";
+public final class Rule {
+    public long id = System.currentTimeMillis();
+    public String label = "Building buzzer";
+    public String number = "";
     /** DTMF keys to send. ',' inserts a one-second pause. */
-    String digits = "9";
-    boolean enabled = true;
+    public String digits = "9";
+    public boolean enabled = true;
     /** Active window in minutes since midnight. start == end means all day. */
-    int windowStart = 0;
-    int windowEnd = 0;
-    int answerDelayMs = 500;
-    int dtmfDelayMs = 1500;
-    int hangupDelayMs = 2500;
+    public int windowStart = 0;
+    public int windowEnd = 0;
+    public int answerDelayMs = 500;
+    public int dtmfDelayMs = 1500;
+    public int hangupDelayMs = 2500;
 
-    boolean matches(String incoming, Calendar now) {
+    public boolean matches(String incoming, Calendar now) {
         return enabled && samePhoneNumber(number, incoming) && inWindow(now);
     }
 
-    boolean inWindow(Calendar now) {
+    public boolean inWindow(Calendar now) {
         if (windowStart == windowEnd) return true;
         int m = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
         if (windowStart < windowEnd) return m >= windowStart && m < windowEnd;
         return m >= windowStart || m < windowEnd; // wraps past midnight
     }
 
-    String describeWindow() {
+    public String describeWindow() {
         if (windowStart == windowEnd) return "all day";
         return formatTime(windowStart) + "–" + formatTime(windowEnd);
     }
 
-    static String formatTime(int minutes) {
+    public static String formatTime(int minutes) {
         return String.format(Locale.US, "%02d:%02d", minutes / 60, minutes % 60);
     }
 
     /** Parses "6:30" / "06:30" / "6". Returns -1 if invalid. */
-    static int parseTime(String s) {
+    public static int parseTime(String s) {
         s = s.trim();
         if (s.isEmpty()) return -1;
         try {
@@ -56,7 +56,7 @@ final class Rule {
         }
     }
 
-    static String digitsOnly(String s) {
+    public static String digitsOnly(String s) {
         if (s == null) return "";
         StringBuilder b = new StringBuilder();
         for (char c : s.toCharArray()) if (c >= '0' && c <= '9') b.append(c);
@@ -64,7 +64,7 @@ final class Rule {
     }
 
     /** Tolerates country-code / formatting differences, e.g. +1 604-555-0100 vs 6045550100. */
-    static boolean samePhoneNumber(String a, String b) {
+    public static boolean samePhoneNumber(String a, String b) {
         String x = digitsOnly(a), y = digitsOnly(b);
         if (x.isEmpty() || y.isEmpty()) return false;
         int shortest = Math.min(x.length(), y.length());
@@ -81,7 +81,7 @@ final class Rule {
                 .put("hangupDelayMs", hangupDelayMs);
     }
 
-    static Rule fromJson(JSONObject o) {
+    public static Rule fromJson(JSONObject o) {
         Rule r = new Rule();
         r.id = o.optLong("id", r.id);
         r.label = o.optString("label", r.label);
