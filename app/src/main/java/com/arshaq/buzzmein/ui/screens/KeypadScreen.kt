@@ -11,12 +11,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.Call
@@ -185,12 +185,13 @@ fun KeypadScreen(initialNumber: String = "") {
             ) {
                 row.forEach { (digit, letters) ->
                     Surface(
-                        shape = CircleShape,
+                        shape = RoundedCornerShape(50),
                         color = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier
                             .weight(1f)
-                            .aspectRatio(1f)
-                            .padding(7.dp)
+                            .padding(horizontal = 6.dp, vertical = 4.dp)
+                            // Compact pill keys leave room for the contact matches above.
+                            .height(58.dp)
                             .combinedClickable(
                                 onClick = { number += digit },
                                 // Long-press 0 for '+', like stock dialers.
@@ -202,11 +203,11 @@ fun KeypadScreen(initialNumber: String = "") {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            Text(digit, fontSize = 30.sp, fontWeight = FontWeight.Light)
+                            Text(digit, fontSize = 26.sp, fontWeight = FontWeight.Light)
                             if (letters.isNotEmpty()) {
                                 Text(
                                     letters,
-                                    fontSize = 10.sp,
+                                    fontSize = 9.sp,
                                     letterSpacing = 2.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -216,7 +217,7 @@ fun KeypadScreen(initialNumber: String = "") {
                 }
             }
         }
-        Spacer(Modifier.size(20.dp))
+        Spacer(Modifier.size(12.dp))
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly,
@@ -231,7 +232,7 @@ fun KeypadScreen(initialNumber: String = "") {
                 },
                 containerColor = AnswerGreen,
                 contentColor = Color.White,
-                modifier = Modifier.size(72.dp),
+                modifier = Modifier.size(64.dp),
             ) {
                 Icon(Icons.Filled.Call, contentDescription = "Call", modifier = Modifier.size(32.dp))
             }
@@ -252,6 +253,6 @@ fun KeypadScreen(initialNumber: String = "") {
                 }
             }
         }
-        Spacer(Modifier.size(24.dp))
+        Spacer(Modifier.size(16.dp))
     }
 }
