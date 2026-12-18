@@ -106,10 +106,7 @@ class InCallActivity : ComponentActivity() {
         handleIntent(intent)
         setContent {
             BuzzMeInTheme(darkTheme = true) {
-                // Pass the change tick in so CallScreen re-reads CallManager on every
-                // change (strong skipping would otherwise skip it as "unchanged").
                 CallScreen(
-                    tick = tick,
                     onPickAccount = { call -> pickAccount(call) },
                     accountChoices = accountChoices,
                     onAccountChosen = { handle ->
@@ -199,12 +196,16 @@ class InCallActivity : ComponentActivity() {
 
     @Composable
     private fun CallScreen(
-        @Suppress("UNUSED_PARAMETER") tick: Int,
         onPickAccount: (Call) -> Unit,
         accountChoices: List<Pair<PhoneAccountHandle, String>>?,
         onAccountChosen: (PhoneAccountHandle) -> Unit,
         onAccountCancelled: () -> Unit,
     ) {
+        // Read the change tick HERE so this scope recomposes on every CallManager
+        // change. (Reading it only in the parent, or passing it as an unused
+        // parameter, lets the Compose compiler skip this function and the screen
+        // goes stale — e.g. stuck on "Incoming call" after answering.)
+        @Suppress("UNUSED_VARIABLE") val changeTick = tick
         val call = CallManager.primary()
         var ended by remember { mutableStateOf(false) }
 
@@ -483,6 +484,8 @@ class InCallActivity : ComponentActivity() {
 
     @Composable
     private fun InCallControls(call: Call, state: Int) {
+        // Subscribe to the change tick so mute/speaker reflect live audio state.
+        @Suppress("UNUSED_VARIABLE") val changeTick = tick
         val audio = CallManager.service?.callAudioState
         var showKeypad by remember { mutableStateOf(false) }
         // Recompose on audio changes via the activity tick; read live values.
