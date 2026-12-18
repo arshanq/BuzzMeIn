@@ -1,10 +1,11 @@
 package com.arshaq.buzzmein.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 
 /**
@@ -53,11 +54,15 @@ private val LightColors = lightColorScheme(
 
 @Composable
 fun BuzzMeInTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    // Dark-only by design: every window background is near-black (styles.xml),
+    // so following a light system theme put dark text on a dark window.
+    darkTheme: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
-        content = content,
-    )
+    val colors = if (darkTheme) DarkColors else LightColors
+    MaterialTheme(colorScheme = colors) {
+        // Screens draw straight on the window (no root Surface), so give bare
+        // Text/Icon a readable default instead of Compose's black.
+        CompositionLocalProvider(LocalContentColor provides colors.onBackground, content = content)
+    }
 }
