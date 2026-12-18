@@ -3,6 +3,7 @@ package com.arshaq.buzzmein
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -53,6 +54,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -72,6 +74,7 @@ import androidx.compose.ui.unit.sp
 import com.arshaq.buzzmein.ui.Avatar
 import com.arshaq.buzzmein.ui.BuzzerBadge
 import com.arshaq.buzzmein.ui.theme.AnswerGreen
+import com.arshaq.buzzmein.data.CallerInfo
 import com.arshaq.buzzmein.ui.theme.BuzzMeInTheme
 import com.arshaq.buzzmein.ui.theme.DeclineRed
 import kotlinx.coroutines.delay
@@ -225,6 +228,14 @@ class InCallActivity : ComponentActivity() {
         val rule = remember(number) {
             if (number.isEmpty()) null else CallActions.ruleForNumber(this@InCallActivity, number)
         }
+        // Offline caller ID (location + call history), loaded off the main thread.
+        val callerInfo by produceState<CallerInfo.Info?>(null, number) {
+            value = if (number.isEmpty()) null else CallerInfo.lookup(this@InCallActivity, number)
+        }
+        // Saved contacts already show a name; location is for everyone else.
+        val isSavedContact = call?.details?.let { d ->
+            if (Build.VERSION.SDK_INT >= 30) !d.contactDisplayName.isNullOrBlank() else name != number
+        } == true
         val autoMatch = remember(number, state) {
             if (number.isEmpty()) null else Store.match(this@InCallActivity, number)
         }
@@ -266,6 +277,24 @@ class InCallActivity : ComponentActivity() {
                     style = MaterialTheme.typography.bodyLarge,
                     color = Color(0xFF9AA7B8),
                 )
+                callerInfo?.let { info ->
+                    if (!isSavedContact && info.location != null && !ended) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            info.location,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color(0xFFCFC6B8),
+                        )
+                    }
+                    if (state == Call.STATE_RINGING && info.history != null) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            info.history,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFF9AA7B8),
+                        )
+                    }
+                }
                 if (state == Call.STATE_ACTIVE && call != null) {
                     Spacer(Modifier.height(8.dp))
                     CallTimer(call.details.connectTimeMillis)
