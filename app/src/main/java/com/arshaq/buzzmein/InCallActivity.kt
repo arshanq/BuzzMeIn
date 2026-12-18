@@ -54,6 +54,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -105,9 +106,10 @@ class InCallActivity : ComponentActivity() {
         handleIntent(intent)
         setContent {
             BuzzMeInTheme(darkTheme = true) {
-                // Re-read CallManager on every change tick.
-                @Suppress("UNUSED_EXPRESSION") tick
+                // Pass the change tick in so CallScreen re-reads CallManager on every
+                // change (strong skipping would otherwise skip it as "unchanged").
                 CallScreen(
+                    tick = tick,
                     onPickAccount = { call -> pickAccount(call) },
                     accountChoices = accountChoices,
                     onAccountChosen = { handle ->
@@ -197,6 +199,7 @@ class InCallActivity : ComponentActivity() {
 
     @Composable
     private fun CallScreen(
+        @Suppress("UNUSED_PARAMETER") tick: Int,
         onPickAccount: (Call) -> Unit,
         accountChoices: List<Pair<PhoneAccountHandle, String>>?,
         onAccountChosen: (PhoneAccountHandle) -> Unit,
@@ -372,6 +375,10 @@ class InCallActivity : ComponentActivity() {
      */
     @Composable
     private fun SlideToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
+        // Gesture handlers below are installed once; always invoke the latest
+        // callbacks so they target the current call, not the first one seen.
+        val currentOnAnswer by rememberUpdatedState(onAnswer)
+        val currentOnDecline by rememberUpdatedState(onDecline)
         val density = LocalDensity.current
         val trackWidthPx = with(density) { 300.dp.toPx() }
         val thresholdPx = trackWidthPx * 0.32f
@@ -414,7 +421,7 @@ class InCallActivity : ComponentActivity() {
                         modifier = Modifier
                             .size(28.dp)
                             .pointerInput(Unit) {
-                                detectTapGestures(onTap = { onDecline() })
+                                detectTapGestures(onTap = { currentOnDecline() })
                             },
                     )
                     Icon(
@@ -424,7 +431,7 @@ class InCallActivity : ComponentActivity() {
                         modifier = Modifier
                             .size(28.dp)
                             .pointerInput(Unit) {
-                                detectTapGestures(onTap = { onAnswer() })
+                                detectTapGestures(onTap = { currentOnAnswer() })
                             },
                     )
                 }
@@ -446,8 +453,8 @@ class InCallActivity : ComponentActivity() {
                                 onDragEnd = {
                                     dragging = false
                                     when {
-                                        dragX > thresholdPx -> onAnswer()
-                                        dragX < -thresholdPx -> onDecline()
+                                        dragX > thresholdPx -> currentOnAnswer()
+                                        dragX < -thresholdPx -> currentOnDecline()
                                     }
                                     dragX = 0f
                                 },
